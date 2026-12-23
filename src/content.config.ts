@@ -20,6 +20,8 @@ const details = {
   freePages: z.number().int().positive(),
   price: z.number().positive(),
   description: z.string().min(1),
+  /** What each free page shows and says, in order, for people who can't see it. */
+  pageDescriptions: z.array(z.string().min(1)),
 };
 
 // strictObject turns a misspelled field into a build error instead of ignoring it.

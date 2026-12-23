@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import type { BookWithPage } from '../lib/books';
+import type { SamplePage } from '../lib/samples';
+
+interface Props {
+  book: BookWithPage;
+  pages: SamplePage[];
+}
+
+const { book, pages } = Astro.props;
+const arrowButton =
+  'flex size-13 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-card transition-colors hover:bg-butter aria-disabled:cursor-default aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-muted/60';
+---
+
+<dialog
+  id="reader"
+  aria-label={`Read the free pages of ${book.title}`}
+  class="m-0 h-dvh max-h-none w-screen max-w-none bg-cream text-ink backdrop:bg-ink/60"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between gap-4 border-b border-line px-4 py-2 md:px-8">
+      <p class="min-w-0 truncate font-heading text-lg font-semibold md:text-xl">{book.title}</p>
+      <button
+        type="button"
+        data-close
+        class="min-h-12 shrink-0 cursor-pointer rounded-full border-2 border-ink px-5 font-extrabold transition-colors hover:bg-ink hover:text-cream"
+      >
+        Close
+      </button>
+    </div>
+
+    {/* Swiping is the browser's own scrolling. The script adds the buttons and arrow keys. */}
+    <div
+      data-track
+      tabindex="0"
+      role="group"
+      aria-label="Pages"
+      class="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden focus-visible:-outline-offset-4"
+    >
+      {
+        pages.map(({ image, alt }) => (
+          <div class="@container-size flex size-full shrink-0 snap-center snap-always items-center justify-center p-3 md:p-6">
+            <Image
+              src={image}
+              alt={alt}
+              widths={[480, 800, 1200, 1700]}
+              sizes="min(100vw, 100vh)"
+              quality="high"
+              style={`width: min(100cqw, 100cqh * ${image.width / image.height}); aspect-ratio: ${image.width} / ${image.height}`}
+              class="h-auto rounded-2xl border border-line bg-line/50"
+            />
+          </div>
+        ))
+      }
+      <div
+        class="flex size-full shrink-0 snap-center snap-always flex-col items-center justify-center gap-4 p-6 text-center"
+      >
+        <p class="font-heading text-3xl font-semibold text-balance md:text-4xl">That’s the free first third!</p>
+        <p class="max-w-md text-lg text-muted">
+          Pages {book.freePages + 1}–{book.pages} are in the full book, out {book.release}.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center gap-5 border-t border-line px-4 py-3">
+      <button type="button" data-previous aria-label="Previous page" class={arrowButton}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path
+            d="M15 5 L8 12 L15 19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <p data-status role="status" class="min-w-32 text-center font-extrabold"></p>
+      <button type="button" data-next aria-label="Next page" class={arrowButton}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path
+            d="M9 5 L16 12 L9 19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#reader')!;
+  const track = dialog.querySelector<HTMLElement>('[data-track]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-status]')!;
+  const previous = dialog.querySelector<HTMLButtonElement>('[data-previous]')!;
+  const next = dialog.querySelector<HTMLButtonElement>('[data-next]')!;
+  const slides = [...track.children] as HTMLElement[];
+  const last = slides.length - 1;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  function show(index: number) {
+    current = index;
+    const text = index === last ? 'End of the free pages' : `Page ${index + 1} of ${last}`;
+    if (status.textContent !== text) status.textContent = text;
+    // aria-disabled, unlike disabled, keeps keyboard focus on the button.
+    previous.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === last));
+    // Screen readers should only find the page that is on screen.
+    slides.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== index)));
+    // Load the neighboring pages early, so turning the page never shows a gap.
+    slides.slice(Math.max(0, index - 1), index + 3).forEach((slide) => {
+      const image = slide.querySelector('img');
+      if (image) image.loading = 'eager';
+    });
+  }
+
+  function goTo(index: number) {
+    const target = Math.max(0, Math.min(last, index));
+    // Only a single page turn slides. Longer jumps go straight there.
+    const slide = Math.abs(target - current) === 1 && !calm.matches;
+    show(target);
+    track.scrollTo({ left: target * track.clientWidth, behavior: slide ? 'smooth' : 'instant' });
+  }
+
+  // Follows a swipe. Scrolling caused by goTo() settles on the page already shown.
+  let settle: ReturnType<typeof setTimeout>;
+  track.addEventListener('scroll', () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      if (dialog.open) show(Math.round(track.scrollLeft / track.clientWidth));
+    }, 120);
+  });
+
+  // Turning the phone changes the page width, so line the page up again.
+  new ResizeObserver(() => {
+    if (dialog.open) track.scrollTo({ left: current * track.clientWidth, behavior: 'instant' });
+  }).observe(track);
+
+  previous.addEventListener('click', () => goTo(current - 1));
+  next.addEventListener('click', () => goTo(current + 1));
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => document.documentElement.classList.remove('overflow-hidden'));
+  dialog.addEventListener('keydown', (event) => {
+    const target = {
+      ArrowLeft: current - 1,
+      ArrowRight: current + 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    goTo(target);
+  });
+
+  // Without JavaScript these stay ordinary links to the page images.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-read-page]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      document.documentElement.classList.add('overflow-hidden');
+      dialog.showModal();
+      track.focus({ preventScroll: true });
+      current = -2; // Not next to any page, so opening the reader never slides.
+      goTo(Number(link.dataset.readPage));
+    });
+  });
+</script>
