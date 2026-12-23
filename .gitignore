@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .astro/
+.wrangler/
 
 # Environment files hold settings and secrets: never commit them
 .env*

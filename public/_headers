@@ -1,0 +1,4 @@
+# Keeps the unfinished site out of search results.
+# Delete these two lines (and this comment) at launch.
+/*
+  X-Robots-Tag: noindex

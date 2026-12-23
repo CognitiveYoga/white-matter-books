@@ -46,12 +46,18 @@ Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret i
 
 ## Deploy
 
-No web host is set up yet. Any static host works with these settings:
+The site is set up for [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), using the settings in `wrangler.jsonc`.
 
+To connect it the first time, open **Workers & Pages** in the Cloudflare dashboard, choose **Create application**, then **GitHub**, and pick this repository. Use these settings:
+
+- Project name: `white-matter-books` (it must match `wrangler.jsonc`)
+- Production branch: `main`
 - Build command: `npm run build`
-- Output folder: `dist`
+- Deploy command: `npx wrangler deploy`
 
-Two hosts to avoid for a site that sells books: GitHub Pages does not allow e-commerce sites, and Vercel's free Hobby plan is for personal or non-commercial use only.
+After that, every change merged into `main` goes live by itself.
+
+**Before launch:** delete the rule in `public/_headers`. It keeps the unfinished site out of search results.
 
 ## Ground rules
 
