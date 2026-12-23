@@ -1,1 +1,61 @@
-# white-matter-books
+# White Matter Books
+
+The website for White Matter Books, a family-run children's publishing company in Los Angeles.
+
+It is a fully static site built with [Astro](https://astro.build), TypeScript and Tailwind CSS.
+
+## Set up
+
+You need Node.js 22.23.4 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open <http://localhost:4321>.
+
+## Commands
+
+| Command           | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| `npm run dev`     | Runs the site on your computer and reloads as you edit  |
+| `npm run check`   | Checks the code for type errors                         |
+| `npm run build`   | Checks the code, then builds the finished site in `dist/` |
+| `npm run preview` | Serves the finished build so you can test it            |
+
+## Settings
+
+Copy `.env.example` to `.env` to change settings on your own computer. On the web host, set them in the host's dashboard.
+
+| Setting                | Default | What it does                                                       |
+| ---------------------- | ------- | ------------------------------------------------------------------ |
+| `PUBLIC_LOGIN_ENABLED` | `false` | `false` shows "Log in · coming soon". Leave it off: there is no login page yet. |
+
+Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret in one, and never commit a `.env` file.
+
+## Where things are
+
+| Path                    | What's there                              |
+| ----------------------- | ----------------------------------------- |
+| `src/pages/`            | One file per page                         |
+| `src/layouts/Base.astro` | The frame around every page: head, header, footer |
+| `src/components/`       | Reusable pieces, such as the header       |
+| `src/styles/global.css` | Brand colors, fonts and shared styles     |
+| `public/`               | Files served as they are, such as the logo |
+
+## Deploy
+
+No web host is set up yet. Any static host works with these settings:
+
+- Build command: `npm run build`
+- Output folder: `dist`
+
+Two hosts to avoid for a site that sells books: GitHub Pages does not allow e-commerce sites, and Vercel's free Hobby plan is for personal or non-commercial use only.
+
+## Ground rules
+
+- Collect no personal data from children: no accounts, comments, tracking or analytics.
+- Never publish children's photos, last names or school names.
+- Never commit secrets.
+- Commit only the free sample pages. Full books and unreleased art stay out of this repository.
