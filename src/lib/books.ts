@@ -6,6 +6,13 @@ export type BookWithPage = Exclude<Book, { status: 'coming-soon' }>;
 /** Books still marked "coming-soon" have no page of their own yet. */
 export const hasPage = (book: Book): book is BookWithPage => book.status !== 'coming-soon';
 
+/** Background and title color for each card tint. */
+export const tints: Record<Book['tint'], string> = {
+  peach: 'bg-peach text-teal',
+  butter: 'bg-butter-soft text-gold',
+  blush: 'bg-blush text-rust',
+};
+
 export const bookUrl = (book: Book) => `/books/${book.slug}`;
 
 export async function getBooks(): Promise<Book[]> {

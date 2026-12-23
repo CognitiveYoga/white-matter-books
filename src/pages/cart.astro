@@ -1,10 +1,101 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import { bookUrl, getBooks, hasPage } from '../lib/books';
+import { formatPrice } from '../lib/format';
+import { getProducts } from '../lib/products';
+
+const products = (await getBooks()).filter(hasPage).flatMap(getProducts);
 ---
 
 <Base title="Cart" description="Your White Matter Books cart.">
-  <PageIntro heading="Your cart">
-    <p>Your cart is empty.</p>
-  </PageIntro>
+  <section class="container-page flex flex-col gap-7 py-12">
+    <h1 id="cart-h" tabindex="-1" class="outline-none">Your cart</h1>
+
+    <div data-cart-empty class="flex flex-col items-start gap-5">
+      <p class="text-lg text-muted">Your cart is empty.</p>
+      <ButtonLink href="/store">Visit the store</ButtonLink>
+    </div>
+
+    <div data-cart-full hidden class="flex flex-col gap-5">
+      <p class="text-lg text-muted">
+        Each item has its own checkout, where you can choose how many you want.
+      </p>
+      {/* Every product is here from the start. The script shows the ones in the cart. */}
+      <ul aria-labelledby="cart-h" class="flex flex-col gap-4">
+        {
+          products.map((product) => (
+            <li
+              data-cart-item={product.id}
+              hidden
+              class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border border-line bg-card p-5"
+            >
+              <div class="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
+                <h2 class="font-body text-lg leading-snug font-extrabold">
+                  <a href={bookUrl(product.book)} class="underline-offset-4 hover:underline">
+                    {product.name}
+                  </a>
+                </h2>
+                <p class="font-heading text-2xl font-semibold">{formatPrice(product.price)}</p>
+                {product.note && (
+                  <p class="text-[15px] font-extrabold text-teal-dark">{product.note}</p>
+                )}
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  data-remove
+                  aria-label={`Remove ${product.name}`}
+                  class="min-h-13 cursor-pointer rounded-full px-4 font-extrabold text-teal-dark underline underline-offset-4 hover:text-ink"
+                >
+                  Remove
+                </button>
+                <ButtonLink href={product.checkoutUrl} aria-label={`Check out: ${product.name}`}>
+                  Check out
+                </ButtonLink>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p>
+        <a
+          href="/store"
+          class="inline-flex min-h-11 items-center font-extrabold text-teal-dark underline underline-offset-4 hover:text-ink"
+          >Keep shopping</a
+        >
+      </p>
+    </div>
+    <p data-cart-status role="status" class="sr-only"></p>
+  </section>
 </Base>
+
+<script>
+  import { onCartChange, readCart, removeFromCart } from '../lib/cart';
+
+  const empty = document.querySelector<HTMLElement>('[data-cart-empty]')!;
+  const full = document.querySelector<HTMLElement>('[data-cart-full]')!;
+  const status = document.querySelector('[data-cart-status]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-cart-item]')];
+
+  // Forget products that are no longer sold, so the count in the header is right.
+  const known = items.map((item) => item.dataset.cartItem);
+  readCart()
+    .filter((id) => !known.includes(id))
+    .forEach(removeFromCart);
+
+  onCartChange((ids) => {
+    items.forEach((item) => (item.hidden = !ids.includes(item.dataset.cartItem!)));
+    const isEmpty = items.every((item) => item.hidden);
+    empty.hidden = !isEmpty;
+    full.hidden = isEmpty;
+  });
+
+  items.forEach((item) => {
+    item.querySelector('[data-remove]')!.addEventListener('click', () => {
+      removeFromCart(item.dataset.cartItem!);
+      status.textContent = 'Removed from your cart.';
+      document.querySelector<HTMLElement>('#cart-h')!.focus();
+    });
+  });
+</script>

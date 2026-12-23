@@ -1,10 +1,98 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
+import AddToCart from '../components/AddToCart.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import ProductCard from '../components/ProductCard.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { bookUrl, getBooks, hasPage, tints } from '../lib/books';
+import { formatPrice } from '../lib/format';
+import { getProducts } from '../lib/products';
+
+const books = await getBooks();
+const forSale = books.filter(hasPage);
+const comingSoon = books.filter((book) => !hasPage(book));
 ---
 
 <Base title="Store" description="Paperbacks and classroom sets from White Matter Books.">
-  <PageIntro heading="Store">
-    <p>Printed and shipped to your door. Schools can pay by purchase order.</p>
-  </PageIntro>
+  <section class="container-page flex flex-col gap-3 pt-12 pb-6">
+    <h1>Store</h1>
+    <p class="text-lg leading-[1.55] text-muted">
+      Printed and shipped to your door. Schools can pay by purchase order.
+    </p>
+  </section>
+
+  <section aria-labelledby="products-h" class="container-page pt-4 pb-12">
+    <h2 id="products-h" class="sr-only">Products</h2>
+    <ul class="grid gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        forSale.map((book) => (
+          <>
+            {getProducts(book).map((product) => (
+              <ProductCard
+                tint={product.copies > 1 ? 'bg-mint text-teal-dark' : tints[book.tint]}
+                name={product.name}
+                price={formatPrice(product.price)}
+                priceNote={
+                  product.copies > 1 ? `${formatPrice(product.price / product.copies)} each` : undefined
+                }
+                note={product.note}
+              >
+                <Fragment slot="picture">
+                  {product.copies > 1 ? (
+                    <>
+                      <span class="text-[44px] leading-none">{product.copies}</span>
+                      <span class="font-body text-[15px] font-extrabold">copies</span>
+                    </>
+                  ) : (
+                    book.title
+                  )}
+                </Fragment>
+                <AddToCart product={product} />
+              </ProductCard>
+            ))}
+            <ProductCard
+              tint="bg-butter-soft text-gold"
+              name={`${book.title}\u00a0· free PDF`}
+              price="Free"
+              note={`Pages 1–${book.freePages} of ${book.pages}`}
+            >
+              <Fragment slot="picture">Free first third</Fragment>
+              <ButtonLink href={bookUrl(book)} variant="outline">
+                Get the free pages
+              </ButtonLink>
+            </ProductCard>
+          </>
+        ))
+      }
+      {
+        comingSoon.map((book) => (
+          <ProductCard tint={tints[book.tint]} name={`${book.title}\u00a0· paperback`} price="Coming soon">
+            <Fragment slot="picture">{book.title}</Fragment>
+            <button
+              type="button"
+              disabled
+              class="min-h-13 cursor-not-allowed rounded-full border-2 border-dashed border-muted/50 text-[17px] font-extrabold text-muted"
+            >
+              Not yet available
+            </button>
+          </ProductCard>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="quote" aria-labelledby="quote-h" class="container-page pt-2 pb-18">
+    <div
+      class="flex flex-wrap gap-x-10 gap-y-7 rounded-[28px] bg-ink p-6 text-cream sm:p-8 md:p-11"
+    >
+      <div class="flex flex-[1_1_260px] flex-col gap-3">
+        <h2 id="quote-h">School editions</h2>
+        <p class="text-[17px] leading-[1.55] text-lilac">
+          A custom edition with your school’s name, from 300 copies. District editions from 5,000
+          copies. Tell us about your school and we’ll send a quote.
+        </p>
+      </div>
+      <div class="min-w-0 flex-[1_1_260px] md:flex-[1_1_420px]"><QuoteForm /></div>
+    </div>
+  </section>
 </Base>

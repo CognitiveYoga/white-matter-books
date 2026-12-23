@@ -2,10 +2,13 @@
 import type { GetStaticPaths } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import AddToCart from '../../components/AddToCart.astro';
 import BookCover from '../../components/BookCover.astro';
 import ButtonLink from '../../components/ButtonLink.astro';
 import Reader from '../../components/Reader.astro';
 import { getBooks, hasPage, type BookWithPage } from '../../lib/books';
+import { getProducts } from '../../lib/products';
+import { formatPrice } from '../../lib/format';
 import { license } from '../../lib/license';
 import { getSamplePages, samplePdfUrl } from '../../lib/samples';
 
@@ -21,7 +24,7 @@ interface Props {
 const { book } = Astro.props;
 const pages = getSamplePages(book);
 const fullSize = await Promise.all(pages.map(({ image }) => getImage({ src: image, width: 1200 })));
-const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(book.price);
+const [paperback] = getProducts(book);
 ---
 
 <Base title={book.title} description={`${book.tagline} A picture book for ages ${book.ages}.`}>
@@ -81,16 +84,12 @@ const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1.5">
-        <p class="font-heading text-[34px] leading-none font-semibold">{price}</p>
-        <p class="text-muted">Paperback · full book</p>
-        {/* Becomes the pre-order button when the store is built. */}
-        <button
-          type="button"
-          disabled
-          class="min-h-13 cursor-not-allowed rounded-full border-2 border-dashed border-muted/50 px-6.5 text-[17px] font-extrabold text-muted"
-        >
-          Pre-orders open soon
-        </button>
+        <p class="font-heading text-[34px] leading-none font-semibold">{formatPrice(paperback.price)}</p>
+        <div class="text-muted">
+          <p>Paperback · full book</p>
+          {paperback.note && <p class="text-[15px] font-extrabold text-ink">{paperback.note}</p>}
+        </div>
+        <AddToCart product={paperback} variant="coral" />
       </div>
     </div>
   </section>

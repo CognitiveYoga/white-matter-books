@@ -61,6 +61,15 @@ Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret i
 - Describe each page in `pageDescriptions`, in order: what it shows and what it says. Screen readers read these aloud.
 - The online reader, the thumbnails and the free PDF are all made from these images. There is no separate PDF to upload.
 
+**Prices and checkout:** in the book's file, `price` is the paperback and `classroomSet` is the set. Remove `classroomSet` if a book has none.
+
+- `checkoutUrl` is that product's Stripe payment link. While it is `""`, "Check out" opens a "Checkout opens soon" page.
+- When you create a payment link in Stripe, turn on **Let customers adjust quantity**. The cart tells shoppers they can choose how many at checkout.
+- The price on the site and the price in Stripe are separate. Change both together.
+- Print-on-demand is not connected. It would start from the orders in Stripe, not from this site.
+
+**School quote requests:** put the address in `quoteEmail` in `content/settings.json`. It will be public. While it is `""`, the form is switched off. The form opens the visitor's own email app, and this site stores nothing.
+
 **A video:** in `content/videos.json`, replace `null` in `youtubeId` with the part of the YouTube link after `v=`, in quotes. Nothing loads from YouTube until a visitor presses play.
 
 A missing or misspelled field stops the build and names the file, so a mistake can't reach the live site.

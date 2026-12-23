@@ -45,7 +45,6 @@ const current = (href: string) => {
           </a>
         ))
       }
-      {/* The count becomes live when the store's cart is added. */}
       <a
         href="/cart"
         aria-current={current('/cart')}
@@ -62,9 +61,16 @@ const current = (href: string) => {
           <circle cx="9" cy="20" r="1.5" fill="currentColor"></circle>
           <circle cx="17" cy="20" r="1.5" fill="currentColor"></circle>
         </svg>
-        Cart (0)
+        <span>Cart (<span data-cart-count>0</span>)</span>
       </a>
       <LoginButton />
     </nav>
   </div>
 </header>
+
+<script>
+  import { onCartChange } from '../lib/cart';
+
+  const count = document.querySelector('[data-cart-count]')!;
+  onCartChange((items) => (count.textContent = String(items.length)));
+</script>

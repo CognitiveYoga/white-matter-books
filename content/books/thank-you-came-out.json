@@ -10,6 +10,12 @@
   "pages": 30,
   "freePages": 10,
   "price": 12.99,
+  "checkoutUrl": "",
+  "classroomSet": {
+    "copies": 30,
+    "price": 270,
+    "checkoutUrl": ""
+  },
   "description": "Inside every head, lots of thoughts happen at once. In this story, kids see those thoughts in bubbles, then watch the one word that comes out. Through spilled crayons and a game of dodgeball, readers learn there is always a lot going on inside, and always a best thought to choose.",
   "pageDescriptions": [
     "Placeholder for page 1. The real art is coming soon.",

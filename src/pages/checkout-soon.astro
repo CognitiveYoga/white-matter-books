@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { bookUrl, getFeaturedBook } from '../lib/books';
+
+const featured = await getFeaturedBook();
+---
+
+<Base title="Checkout opens soon" description="Checkout is not open yet.">
+  <PageIntro heading="Checkout opens soon">
+    <p>We’re not taking orders yet, so nothing was charged. Your cart is saved in this browser.</p>
+    <p>While you wait, the first third of our book is free to read.</p>
+    <div class="flex flex-wrap gap-3.5 pt-2">
+      <ButtonLink href={bookUrl(featured)}>Read the free pages</ButtonLink>
+      <ButtonLink href="/cart" variant="outline">Back to your cart</ButtonLink>
+    </div>
+  </PageIntro>
+</Base>
