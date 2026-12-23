@@ -58,7 +58,7 @@ const arrowButton =
       >
         <p class="font-heading text-3xl font-semibold text-balance md:text-4xl">That’s the free first third!</p>
         <p class="max-w-md text-lg text-muted">
-          Pages {book.freePages + 1}–{book.pages} are in the full book, out {book.release}.
+          Pages {book.freePages + 1}–{book.pages} are in the full book{book.status === 'upcoming' && `, out ${book.release}`}.
         </p>
       </div>
     </div>
