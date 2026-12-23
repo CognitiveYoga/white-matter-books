@@ -1,0 +1,66 @@
+---
+import LoginButton from './LoginButton.astro';
+
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'Books', href: '/#books' },
+  { label: 'Watch', href: '/watch' },
+  { label: 'Store', href: '/store' },
+  { label: 'For Schools', href: '/schools' },
+  { label: 'About', href: '/about' },
+];
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href;
+---
+
+<header class="border-b border-line">
+  <div
+    class="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4"
+  >
+    <a
+      href="/"
+      aria-label="White Matter, back to home"
+      class="flex min-h-12 items-center gap-2.5 hover:text-teal-dark"
+    >
+      <img src="/logo.svg" alt="" width="46" height="40" />
+      <span class="font-heading text-[26px] font-semibold tracking-[0.01em]">White Matter</span>
+    </a>
+    <nav
+      aria-label="Main"
+      class="flex flex-wrap items-center gap-x-5 gap-y-1 font-extrabold md:gap-x-3 lg:gap-x-6.5"
+    >
+      {
+        links.map(({ label, href }) => (
+          <a
+            href={href}
+            aria-current={isCurrent(href) ? 'page' : undefined}
+            class="inline-flex min-h-11 items-center underline-offset-4 hover:text-teal-dark hover:underline aria-[current=page]:text-teal-dark aria-[current=page]:underline aria-[current=page]:decoration-2"
+          >
+            {label}
+          </a>
+        ))
+      }
+      {/* The count becomes live when the store's cart is added. */}
+      <a
+        href="/cart"
+        aria-current={isCurrent('/cart') ? 'page' : undefined}
+        class="inline-flex min-h-12 items-center gap-2 rounded-full bg-blush px-4 text-[15px] underline-offset-4 hover:text-teal-dark md:max-lg:px-3 aria-[current=page]:underline aria-[current=page]:decoration-2"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M4 5 H6 L8 16 H18 L20 8 H7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+          <circle cx="9" cy="20" r="1.5" fill="currentColor"></circle>
+          <circle cx="17" cy="20" r="1.5" fill="currentColor"></circle>
+        </svg>
+        Cart (0)
+      </a>
+      <LoginButton />
+    </nav>
+  </div>
+</header>
