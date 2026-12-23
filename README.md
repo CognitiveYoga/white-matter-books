@@ -38,11 +38,26 @@ Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret i
 
 | Path                    | What's there                              |
 | ----------------------- | ----------------------------------------- |
+| `content/books/`        | One file per book                         |
+| `content/videos.json`   | The video list                            |
 | `src/pages/`            | One file per page                         |
 | `src/layouts/Base.astro` | The frame around every page: head, header, footer |
 | `src/components/`       | Reusable pieces, such as the header       |
 | `src/styles/global.css` | Brand colors, fonts and shared styles     |
 | `public/`               | Files served as they are, such as the logo |
+
+## Add or change content
+
+**A book:** copy a file in `content/books/` and edit it.
+
+- `status` is `coming-soon` (listed on the home page only), `upcoming` (has its own page, not out yet) or `available`.
+- `slug` becomes the web address, such as `/books/thank-you-came-out`.
+- `order` sets its place in the list, and `tint` its card color: `peach`, `butter` or `blush`.
+- `upcoming` and `available` books also need everything in `thank-you-came-out.json`.
+
+**A video:** in `content/videos.json`, replace `null` in `youtubeId` with the part of the YouTube link after `v=`, in quotes. Nothing loads from YouTube until a visitor presses play.
+
+A missing or misspelled field stops the build and names the file, so a mistake can't reach the live site.
 
 ## Deploy
 
