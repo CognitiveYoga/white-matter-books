@@ -1,26 +1,97 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
+import BookCard from '../components/BookCard.astro';
+import BookCover from '../components/BookCover.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import VideoGrid from '../components/VideoGrid.astro';
+import { bookUrl, getBooks, getFeaturedBook } from '../lib/books';
+
+const books = await getBooks();
+const featured = await getFeaturedBook();
 ---
 
 <Base
   description="Picture books for ages 3–6 that help kids see their thoughts. The first third of every book is free to read and download."
 >
-  <PageIntro
-    eyebrow="Picture books for ages 3–6"
-    heading="Books that help kids see their thoughts."
+  <section
+    class="container-page flex flex-wrap items-center gap-x-14 gap-y-12 pt-12 pb-16 md:pt-18"
   >
-    <p>
-      In every White Matter book, kids watch the thought bubbles fill up, then see the one word that
-      comes out. Our first book, <b class="text-ink">Thank You Came Out</b>, arrives spring 2027.
-    </p>
-  </PageIntro>
-  <section id="books" aria-labelledby="books-h" class="container-page flex flex-col gap-4 pb-18">
+    <div class="flex min-w-0 flex-[1_1_460px] flex-col gap-5.5">
+      <p class="eyebrow">Picture books for ages {featured.ages}</p>
+      <h1>Books that help kids see their thoughts.</h1>
+      <p class="max-w-[520px] text-xl leading-[1.55] text-muted">
+        In every White Matter book, kids watch the thought bubbles fill up, then see the one word
+        that comes out. Our first book, <b class="text-ink">Thank You Came Out</b>, arrives spring
+        2027.
+      </p>
+      <div class="flex flex-wrap gap-3.5">
+        <ButtonLink href={bookUrl(featured)}>Read the first third free</ButtonLink>
+        <ButtonLink href="/store" variant="outline">Visit the store</ButtonLink>
+      </div>
+    </div>
+    <div class="flex flex-[1_1_300px] justify-center">
+      <div class="w-full max-w-[280px] -rotate-3 sm:max-w-[340px]">
+        <BookCover title={featured.title} />
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Free to read" class="bg-mint">
+    <div class="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-7">
+      <p class="font-heading text-[22px] leading-snug font-medium md:text-[26px]">
+        The first third of every book is free to read and download.
+      </p>
+      <a
+        href={bookUrl(featured)}
+        class="inline-flex min-h-11 items-center text-[17px] font-extrabold text-teal-dark underline underline-offset-4 hover:text-ink"
+      >
+        How it works
+      </a>
+    </div>
+  </section>
+
+  <section
+    id="books"
+    aria-labelledby="books-h"
+    class="container-page flex flex-col gap-7 pt-16 pb-6 md:pt-18"
+  >
     <h2 id="books-h">Our books</h2>
-    <ul class="flex flex-col gap-2 text-lg text-muted">
-      <li>Thank You Came Out · Spring 2027</li>
-      <li>Do Your Dookie · Coming soon</li>
-      <li>Don’t Grow Up Too Fast · Coming soon</li>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        books.map((book) => (
+          <li>
+            <BookCard book={book} />
+          </li>
+        ))
+      }
     </ul>
+  </section>
+
+  <section aria-labelledby="watch-h" class="container-page flex flex-col gap-7 pt-14 pb-6">
+    <h2 id="watch-h">Watch</h2>
+    <VideoGrid />
+  </section>
+
+  <section aria-labelledby="schools-h" class="container-page py-14">
+    <div
+      class="flex flex-wrap items-center justify-between gap-7 rounded-[28px] bg-ink p-7 text-cream md:p-12"
+    >
+      <div class="flex flex-[1_1_300px] flex-col gap-3 md:flex-[1_1_480px]">
+        <h2 id="schools-h">For schools</h2>
+        <p class="text-lg leading-[1.55] text-lilac">
+          Custom school editions, classroom sets and district orders. Teaches metacognition:
+          noticing thoughts and choosing words.
+        </p>
+      </div>
+      <ButtonLink href="/schools" variant="butter">Request a school edition</ButtonLink>
+    </div>
+  </section>
+
+  <section aria-labelledby="about-h" class="container-page flex flex-col gap-3.5 pt-6 pb-18">
+    <h2 id="about-h">About White Matter</h2>
+    <p class="max-w-[760px] text-lg leading-relaxed text-muted">
+      A family publishing house in Los Angeles. A dad and his two co-CEOs make books that teach kids
+      to notice what’s going on inside, and to choose the best thought.
+    </p>
   </section>
 </Base>
