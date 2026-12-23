@@ -1,0 +1,22 @@
+---
+import { PUBLIC_LOGIN_ENABLED } from 'astro:env/client';
+---
+
+{
+  PUBLIC_LOGIN_ENABLED ? (
+    <a
+      href="/login"
+      class="inline-flex min-h-12 items-center rounded-full border-2 border-ink px-4.5 text-[15px] md:max-lg:px-3.5"
+    >
+      Log in
+    </a>
+  ) : (
+    <button
+      type="button"
+      disabled
+      class="min-h-12 cursor-not-allowed rounded-full border-2 border-dashed border-muted/50 px-4.5 text-[15px] md:max-lg:px-3.5 text-muted"
+    >
+      Log in · coming soon
+    </button>
+  )
+}

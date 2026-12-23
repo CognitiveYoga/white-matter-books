@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Only the brand colors exist: Tailwind's default palette is removed. */
+  --color-*: initial;
+  --color-cream: #fbf7f2;
+  --color-ink: #2a2540;
+  --color-muted: #5a5470;
+  --color-line: #eadfd3;
+  --color-coral: #e8775a;
+  --color-teal: #237268;
+  --color-teal-dark: #1d5c54;
+  --color-mint: #ddf0ec;
+  --color-butter: #f6d58e;
+  --color-blush: #fbe3da;
+  --color-card: #ffffff;
+
+  --font-heading: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --radius-card: 20px;
+  --shadow-cover: 14px 14px 0 var(--color-butter);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+  }
+
+  /* The cream ring keeps the ink outline visible on dark panels. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-cream);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility container-page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+
+@utility eyebrow {
+  color: var(--color-teal);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

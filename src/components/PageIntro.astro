@@ -1,0 +1,14 @@
+---
+interface Props {
+  eyebrow?: string;
+  heading: string;
+}
+
+const { eyebrow, heading } = Astro.props;
+---
+
+<section class="container-page flex flex-col gap-5 py-14 md:py-18">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1>{heading}</h1>
+  <div class="flex max-w-[45rem] flex-col gap-4 text-lg leading-relaxed text-muted"><slot /></div>
+</section>
