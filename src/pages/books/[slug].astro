@@ -1,8 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getImage, Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import BookCover from '../../components/BookCover.astro';
+import ButtonLink from '../../components/ButtonLink.astro';
+import Reader from '../../components/Reader.astro';
 import { getBooks, hasPage, type BookWithPage } from '../../lib/books';
+import { license } from '../../lib/license';
+import { getSamplePages, samplePdfUrl } from '../../lib/samples';
 
 export const getStaticPaths = (async () =>
   (await getBooks())
@@ -14,6 +19,9 @@ interface Props {
 }
 
 const { book } = Astro.props;
+const pages = getSamplePages(book);
+const fullSize = await Promise.all(pages.map(({ image }) => getImage({ src: image, width: 1200 })));
+const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(book.price);
 ---
 
 <Base title={book.title} description={`${book.tagline} A picture book for ages ${book.ages}.`}>
@@ -42,12 +50,94 @@ const { book } = Astro.props;
       <p class="eyebrow">Ages {book.ages} · {book.pages} pages · {book.release}</p>
       <h1>{book.title}</h1>
       <p class="text-[19px] leading-relaxed text-muted">{book.description}</p>
-      <div class="flex flex-col gap-2 rounded-[22px] bg-mint p-6.5">
+      <div class="flex flex-col gap-3.5 rounded-[22px] bg-mint p-5 sm:p-6.5">
         <h2 class="text-[26px]">Free first third</h2>
         <p class="leading-normal">
-          Pages 1–{book.freePages} will be free to read here and download as a PDF. They’re coming soon.
+          Pages 1–{book.freePages} of {book.pages}, free to read online or download as a PDF. Share it
+          with your class.
         </p>
+        <div class="flex flex-wrap gap-3">
+          <ButtonLink href={samplePdfUrl(book)} download>
+            <svg class="mr-2 shrink-0" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M12 4 V15 M7 11 L12 16 L17 11 M5 20 H19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+            Download free PDF
+          </ButtonLink>
+          <ButtonLink href="#inside" variant="outline" data-read-page="0">Read online</ButtonLink>
+        </div>
+        <p class="text-[15px] leading-normal">
+          {license.terms} under <a
+            href={license.url}
+            rel="license"
+            class="font-extrabold text-teal-dark underline underline-offset-2 hover:text-ink"
+            >{license.name}</a
+          >.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1.5">
+        <p class="font-heading text-[34px] leading-none font-semibold">{price}</p>
+        <p class="text-muted">Paperback · full book</p>
+        {/* Becomes the pre-order button when the store is built. */}
+        <button
+          type="button"
+          disabled
+          class="min-h-13 cursor-not-allowed rounded-full border-2 border-dashed border-muted/50 px-6.5 text-[17px] font-extrabold text-muted"
+        >
+          Pre-orders open soon
+        </button>
       </div>
     </div>
   </section>
+
+  <section
+    id="inside"
+    aria-labelledby="inside-h"
+    class="container-page flex flex-col gap-6 pb-18"
+  >
+    <h2 id="inside-h">Look inside</h2>
+    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      {
+        pages.map(({ number, image }, index) => (
+          <li>
+            <a
+              href={fullSize[index].src}
+              data-read-page={index}
+              class="group flex flex-col gap-2.5 rounded-2xl"
+            >
+              <Image
+                src={image}
+                alt=""
+                widths={[240, 360, 540]}
+                sizes="(min-width: 1024px) 270px, (min-width: 640px) 30vw, 45vw"
+                class="aspect-square w-full rounded-2xl border border-line object-cover transition-colors group-hover:border-ink"
+              />
+              <span class="text-[15px] font-extrabold group-hover:underline">
+                <span class="sr-only">Read </span>Page {number} · free
+              </span>
+            </a>
+          </li>
+        ))
+      }
+      <li class="flex flex-col gap-2.5">
+        <div class="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-muted/50 bg-line/50 p-3 text-center">
+          <svg class="text-muted" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M8 11 V8 a4 4 0 0 1 8 0 V11" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <p class="text-[15px] leading-snug font-extrabold text-muted">
+            Pages {book.freePages + 1}–{book.pages} in the full book
+          </p>
+        </div>
+        <p class="text-[15px] font-extrabold">The rest of the story</p>
+      </li>
+    </ul>
+  </section>
+
+  <Reader book={book} pages={pages} />
 </Base>
