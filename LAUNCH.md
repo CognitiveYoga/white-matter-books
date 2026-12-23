@@ -6,7 +6,7 @@ The site is built, but a few things are still placeholders. The README explains 
 
 - [ ] **Free pages:** replace the 10 placeholder images in `content/books/thank-you-came-out/` and rewrite `pageDescriptions`. Check that they are the right pages: copies shared under the Creative Commons license can't be taken back.
 - [ ] **Cover:** the cover is drawn in code (`src/components/BookCover.astro`). Replace it with the real art.
-- [ ] **Wording:** confirm the About and For Schools text, the 300 and 5,000 copy minimums, "ships Spring 2027", and that schools can pay by purchase order.
+- [x] **Wording:** approved, including the About and For Schools text, the 300 and 5,000 copy minimums, "ships Spring 2027", and that schools can pay by purchase order.
 - [ ] **Quote email:** set `quoteEmail` in `content/settings.json`, then send a test request from a phone and a computer.
 - [ ] **Search engines:** delete the rule in `public/_headers`. Until then, the site stays out of search results.
 
