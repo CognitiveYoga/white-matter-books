@@ -55,6 +55,12 @@ Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret i
 - `order` sets its place in the list, and `tint` its card color: `peach`, `butter` or `blush`.
 - `upcoming` and `available` books also need everything in `thank-you-came-out.json`.
 
+**A book's free pages:** put the page images in a folder named after the book's `slug`, such as `content/books/thank-you-came-out/`. Name them `page-01.png`, `page-02.png` and so on (`.jpg` and `.webp` work too), at least 1700 pixels wide.
+
+- Set `freePages` to the number of images. If the two don't match, the build stops, so an extra page can't be published by mistake.
+- Describe each page in `pageDescriptions`, in order: what it shows and what it says. Screen readers read these aloud.
+- The online reader, the thumbnails and the free PDF are all made from these images. There is no separate PDF to upload.
+
 **A video:** in `content/videos.json`, replace `null` in `youtubeId` with the part of the YouTube link after `v=`, in quotes. Nothing loads from YouTube until a visitor presses play.
 
 A missing or misspelled field stops the build and names the file, so a mistake can't reach the live site.
