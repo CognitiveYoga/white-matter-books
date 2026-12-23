@@ -12,13 +12,25 @@ const shared = {
   tint: z.enum(['peach', 'butter', 'blush']),
 };
 
+/** The product's Stripe payment link. "" shows a "Checkout opens soon" page instead. */
+const checkoutUrl = z.union([z.literal(''), z.url({ protocol: /^https$/ })]);
+
 const details = {
   ...shared,
   release: z.string().min(1),
   ages: z.string().min(1),
   pages: z.number().int().positive(),
   freePages: z.number().int().positive(),
+  /** Paperback price in US dollars. */
   price: z.number().positive(),
+  checkoutUrl,
+  classroomSet: z
+    .strictObject({
+      copies: z.number().int().positive(),
+      price: z.number().positive(),
+      checkoutUrl,
+    })
+    .optional(),
   description: z.string().min(1),
   /** What each free page shows and says, in order, for people who can't see it. */
   pageDescriptions: z.array(z.string().min(1)),

@@ -1,0 +1,31 @@
+---
+interface Props {
+  /** Color and text of the picture area. */
+  tint: string;
+  name: string;
+  price: string;
+  priceNote?: string;
+  note?: string;
+}
+
+const { tint, name, price, priceNote, note } = Astro.props;
+---
+
+<li class="flex flex-col gap-3 rounded-card border border-line bg-card p-5">
+  <div
+    aria-hidden="true"
+    class:list={[
+      'flex aspect-4/3 flex-col items-center justify-center gap-1 rounded-[14px] p-3 text-center text-balance font-heading text-2xl leading-tight font-semibold',
+      tint,
+    ]}
+  >
+    <slot name="picture" />
+  </div>
+  <h3 class="font-body text-lg leading-snug font-extrabold">{name}</h3>
+  <p class="font-heading text-[26px] leading-tight font-semibold">
+    {price}{' '}
+    {priceNote && <span class="font-body text-[15px] font-bold text-muted">({priceNote})</span>}
+  </p>
+  {note && <p class="text-[15px] font-extrabold text-teal-dark">{note}</p>}
+  <div class="mt-auto flex flex-col pt-1"><slot /></div>
+</li>

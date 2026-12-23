@@ -1,0 +1,86 @@
+---
+import { quoteEmail } from '../lib/settings';
+
+const isOpen = quoteEmail !== '';
+const fields = [
+  { name: 'School name', id: 'school', type: 'text', autocomplete: 'organization', required: true },
+  { name: 'District', id: 'district', type: 'text', autocomplete: 'off', required: false },
+  { name: 'Your email', id: 'email', type: 'email', autocomplete: 'email', required: true },
+  { name: 'Number of students', id: 'students', type: 'number', autocomplete: 'off', required: true },
+] as const;
+---
+
+{/* Nothing is stored or sent by this site: the form opens the visitor's own email app. */}
+<form
+  id="quote-form"
+  action={isOpen ? `mailto:${quoteEmail}?subject=School%20quote%20request` : undefined}
+  method="post"
+  enctype="text/plain"
+  data-email={quoteEmail}
+>
+  <fieldset disabled={!isOpen} class="grid min-w-0 gap-3.5 sm:grid-cols-2">
+    <legend class="sr-only">Request a school quote</legend>
+    {
+      fields.map(({ name, id, type, autocomplete, required }) => (
+        <label class="flex min-w-0 flex-col gap-1.5 text-[15px] font-extrabold">
+          <span>
+            {name}
+            {!required && <span class="font-normal text-lilac"> (optional)</span>}
+          </span>
+          <input
+            id={id}
+            name={name}
+            type={type}
+            autocomplete={autocomplete}
+            required={required}
+            min={type === 'number' ? 1 : undefined}
+            inputmode={type === 'number' ? 'numeric' : undefined}
+            class="min-h-12 w-full rounded-xl bg-cream px-3.5 text-base font-normal text-ink focus-visible:outline-butter disabled:cursor-not-allowed disabled:bg-lilac/40"
+          />
+        </label>
+      ))
+    }
+    <button
+      type="submit"
+      class="min-h-13 cursor-pointer rounded-full border-2 border-butter bg-butter px-6.5 text-[17px] font-extrabold text-ink transition-colors hover:border-cream hover:bg-cream focus-visible:outline-cream disabled:cursor-not-allowed disabled:border-dashed disabled:border-lilac disabled:bg-transparent disabled:text-lilac sm:col-span-2"
+    >
+      {isOpen ? 'Request a quote' : 'Quote requests open soon'}
+    </button>
+  </fieldset>
+  {
+    isOpen && (
+      <>
+        <p class="mt-3.5 text-[15px] text-lilac">
+          For school staff. This opens your email app with your request filled in. We don’t store
+          anything you type here.
+        </p>
+        <p id="quote-status" role="status" class="mt-2 font-extrabold empty:hidden" />
+      </>
+    )
+  }
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#quote-form')!;
+  const email = form.dataset.email;
+
+  if (email) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const answers = [...new FormData(form)].map(([name, value]) => `${name}: ${value || '-'}`);
+      const subject = encodeURIComponent('School quote request');
+      const body = encodeURIComponent(
+        `Hello,\r\n\r\nI'd like a quote for a school edition.\r\n\r\n${answers.join('\r\n')}\r\n`,
+      );
+
+      const link = document.createElement('a');
+      link.href = `mailto:${email}?subject=${subject}&body=${body}`;
+      link.textContent = email;
+      link.className = 'underline underline-offset-2 focus-visible:outline-cream';
+      document
+        .querySelector('#quote-status')!
+        .replaceChildren('Thanks! Your email app should open. If it doesn’t, email us at ', link, '.');
+      link.click();
+    });
+  }
+</script>

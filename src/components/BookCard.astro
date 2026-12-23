@@ -1,16 +1,11 @@
 ---
-import { bookUrl, hasPage, type Book } from '../lib/books';
+import { bookUrl, hasPage, tints, type Book } from '../lib/books';
 
 interface Props {
   book: Book;
 }
 
 const { book } = Astro.props;
-const tints = {
-  peach: 'bg-peach text-teal',
-  butter: 'bg-butter-soft text-gold',
-  blush: 'bg-blush text-rust',
-};
 ---
 
 <article

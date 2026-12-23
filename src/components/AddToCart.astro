@@ -1,0 +1,61 @@
+---
+import type { Product } from '../lib/products';
+
+interface Props {
+  product: Product;
+  variant?: 'primary' | 'coral';
+}
+
+const { product, variant = 'primary' } = Astro.props;
+const shape =
+  'min-h-13 w-full items-center justify-center rounded-full border-2 px-6.5 text-center text-[17px] font-extrabold transition-colors';
+const styles = {
+  primary: 'border-ink bg-ink text-cream hover:border-teal-dark hover:bg-teal-dark',
+  coral: 'border-coral bg-coral text-ink hover:border-butter hover:bg-butter',
+};
+---
+
+<div data-add-to-cart={product.id}>
+  <button
+    type="button"
+    aria-label={`Add to cart: ${product.name}`}
+    class:list={['inline-flex cursor-pointer', shape, styles[variant]]}
+  >
+    Add to cart
+  </button>
+  <a
+    href="/cart"
+    hidden
+    class:list={['inline-flex border-ink text-ink hover:bg-ink hover:text-cream', shape]}
+  >
+    In your cart · View
+  </a>
+  <p role="status" class="sr-only"></p>
+</div>
+
+<script>
+  import { addToCart, onCartChange } from '../lib/cart';
+
+  document.querySelectorAll<HTMLElement>('[data-add-to-cart]').forEach((root) => {
+    const id = root.dataset.addToCart!;
+    const button = root.querySelector('button')!;
+    const link = root.querySelector('a')!;
+    const status = root.querySelector('[role=status]')!;
+
+    onCartChange((ids) => {
+      const inCart = ids.includes(id);
+      button.hidden = inCart;
+      link.hidden = !inCart;
+    });
+
+    button.addEventListener('click', () => {
+      if (addToCart(id)) {
+        status.textContent = 'Added to your cart.';
+        link.focus();
+      } else {
+        status.textContent = 'Your browser is blocking the cart. Allow site data and try again.';
+        status.classList.replace('sr-only', 'mt-2');
+      }
+    });
+  });
+</script>
