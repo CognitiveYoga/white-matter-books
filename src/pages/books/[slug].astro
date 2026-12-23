@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import BookCover from '../../components/BookCover.astro';
+import { getBooks, hasPage, type BookWithPage } from '../../lib/books';
+
+export const getStaticPaths = (async () =>
+  (await getBooks())
+    .filter(hasPage)
+    .map((book) => ({ params: { slug: book.slug }, props: { book } }))) satisfies GetStaticPaths;
+
+interface Props {
+  book: BookWithPage;
+}
+
+const { book } = Astro.props;
+---
+
+<Base title={book.title} description={`${book.tagline} A picture book for ages ${book.ages}.`}>
+  <div class="container-page pt-7">
+    <a
+      href="/"
+      class="inline-flex min-h-11 items-center gap-2 font-extrabold text-teal-dark underline-offset-4 hover:underline"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path
+          d="M15 5 L8 12 L15 19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+      Back to home
+    </a>
+  </div>
+  <section class="container-page flex flex-wrap gap-x-14 gap-y-12 pt-6 pb-18">
+    <div class="flex flex-[1_1_300px] items-start justify-center">
+      <div class="w-full max-w-[280px] sm:max-w-[340px]"><BookCover title={book.title} /></div>
+    </div>
+    <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-5 md:flex-[1_1_520px]">
+      <p class="eyebrow">Ages {book.ages} · {book.pages} pages · {book.release}</p>
+      <h1>{book.title}</h1>
+      <p class="text-[19px] leading-relaxed text-muted">{book.description}</p>
+      <div class="flex flex-col gap-2 rounded-[22px] bg-mint p-6.5">
+        <h2 class="text-[26px]">Free first third</h2>
+        <p class="leading-normal">
+          Pages 1–{book.freePages} will be free to read here and download as a PDF. They’re coming soon.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

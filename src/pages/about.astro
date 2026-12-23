@@ -1,10 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
+import ButtonLink from '../components/ButtonLink.astro';
 ---
 
-<Base title="About" description="White Matter Books is a family publishing house in Los Angeles.">
-  <PageIntro heading="About White Matter">
-    <p>A family publishing house in Los Angeles, making books that teach kids to notice what’s going on inside, and to choose the best thought.</p>
-  </PageIntro>
+<Base
+  title="About"
+  description="White Matter Books is a family publishing house in Los Angeles."
+>
+  <section class="container-page flex flex-col gap-5 py-14 md:py-18">
+    <p class="eyebrow">A family publishing house</p>
+    <h1>About White Matter</h1>
+    <div class="flex max-w-[760px] flex-col gap-4 text-xl leading-[1.55] text-muted">
+      <p>
+        We’re a family publishing house in Los Angeles. A dad and his two co-CEOs make books that
+        teach kids to notice what’s going on inside, and to choose the best thought.
+      </p>
+      <p>
+        In every White Matter book, kids watch the thought bubbles fill up, then see the one word
+        that comes out.
+      </p>
+    </div>
+    <div class="pt-2"><ButtonLink href="/#books">See our books</ButtonLink></div>
+  </section>
 </Base>

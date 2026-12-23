@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import VideoCard from './VideoCard.astro';
+
+const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="grid gap-6 md:grid-cols-2">
+  {videos.map(({ data }) => <VideoCard video={data} />)}
+</div>

@@ -1,10 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
+import VideoGrid from '../components/VideoGrid.astro';
 ---
 
 <Base title="Watch" description="Read-alouds and videos from White Matter Books.">
-  <PageIntro heading="Watch">
-    <p>Read-alouds and videos are coming soon.</p>
-  </PageIntro>
+  <section class="container-page flex flex-col gap-8 py-14 md:py-18">
+    <div class="flex flex-col gap-4">
+      <h1>Watch</h1>
+      <p class="text-lg leading-relaxed text-muted">
+        Read-alouds and short videos to enjoy together.
+      </p>
+    </div>
+    <h2 class="sr-only">Videos</h2>
+    <VideoGrid />
+  </section>
 </Base>
