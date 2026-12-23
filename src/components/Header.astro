@@ -11,7 +11,11 @@ const links = [
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href;
+// A book's own page also marks "Books" as the current section.
+const current = (href: string) => {
+  if (path === href) return 'page';
+  return href === '/#books' && path.startsWith('/books/') ? 'true' : undefined;
+};
 ---
 
 <header class="border-b border-line">
@@ -34,8 +38,8 @@ const isCurrent = (href: string) => path === href;
         links.map(({ label, href }) => (
           <a
             href={href}
-            aria-current={isCurrent(href) ? 'page' : undefined}
-            class="inline-flex min-h-11 items-center underline-offset-4 hover:text-teal-dark hover:underline aria-[current=page]:text-teal-dark aria-[current=page]:underline aria-[current=page]:decoration-2"
+            aria-current={current(href)}
+            class="inline-flex min-h-11 items-center underline-offset-4 hover:text-teal-dark hover:underline aria-[current]:text-teal-dark aria-[current]:underline aria-[current]:decoration-2"
           >
             {label}
           </a>
@@ -44,7 +48,7 @@ const isCurrent = (href: string) => path === href;
       {/* The count becomes live when the store's cart is added. */}
       <a
         href="/cart"
-        aria-current={isCurrent('/cart') ? 'page' : undefined}
+        aria-current={current('/cart')}
         class="inline-flex min-h-12 items-center gap-2 rounded-full bg-blush px-4 text-[15px] underline-offset-4 hover:text-teal-dark md:max-lg:px-3 aria-[current=page]:underline aria-[current=page]:decoration-2"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

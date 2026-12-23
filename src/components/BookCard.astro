@@ -1,0 +1,57 @@
+---
+import { bookUrl, hasPage, type Book } from '../lib/books';
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const tints = {
+  peach: 'bg-peach text-teal',
+  butter: 'bg-butter-soft text-gold',
+  blush: 'bg-blush text-rust',
+};
+---
+
+<article
+  class:list={[
+    'relative flex h-full flex-col gap-3.5 rounded-card border border-line bg-card p-5.5',
+    hasPage(book) && 'transition-colors hover:border-ink',
+  ]}
+>
+  <div
+    aria-hidden="true"
+    class:list={[
+      'flex aspect-4/3 items-center justify-center rounded-[14px] p-3 text-center text-balance font-heading text-[26px] leading-tight font-semibold',
+      tints[book.tint],
+    ]}
+  >
+    {book.title}
+  </div>
+  <h3 class="font-body text-[19px] leading-snug font-extrabold">
+    {
+      hasPage(book) ? (
+        // The link's ::after covers the card, so the whole card can be tapped.
+        <a
+          href={bookUrl(book)}
+          class="after:absolute after:inset-0 after:rounded-card focus-visible:shadow-none focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
+        >
+          {book.title}
+        </a>
+      ) : (
+        book.title
+      )
+    }
+  </h3>
+  <p class="leading-normal text-muted">
+    {hasPage(book) ? `${book.tagline} Ages ${book.ages}.` : book.tagline}
+  </p>
+  <p
+    class:list={[
+      'mt-auto text-[15px] font-extrabold',
+      hasPage(book) ? 'text-teal-dark' : 'text-muted',
+    ]}
+  >
+    {hasPage(book) ? `${book.release} · Read the free third` : 'Coming soon'}
+  </p>
+</article>

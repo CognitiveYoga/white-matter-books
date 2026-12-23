@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  video: CollectionEntry<'videos'>['data'];
+}
+
+const { title, color, youtubeId } = Astro.props.video;
+---
+
+<div class="flex flex-col gap-3">
+  <div
+    class:list={[
+      'flex aspect-video items-center justify-center overflow-hidden rounded-[18px]',
+      color === 'ink' ? 'bg-ink' : 'bg-teal',
+    ]}
+  >
+    {
+      youtubeId ? (
+        <button
+          type="button"
+          data-youtube={youtubeId}
+          data-title={title}
+          aria-label={`Play ${title}`}
+          class="group flex size-full cursor-pointer items-center justify-center focus-visible:-outline-offset-6 focus-visible:outline-cream"
+        >
+          <span class="flex size-18 items-center justify-center rounded-full bg-cream text-ink transition-colors group-hover:bg-butter">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+              <path d="M8 5 L19 12 L8 19 Z" fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+      ) : (
+        <p class="rounded-full bg-cream px-5 py-2.5 font-extrabold">Coming soon</p>
+      )
+    }
+  </div>
+  <h3 class="font-body text-lg leading-snug font-extrabold">{title}</h3>
+</div>
+
+<script>
+  // Nothing loads from YouTube until someone presses play.
+  document.querySelectorAll<HTMLButtonElement>('button[data-youtube]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = button.dataset.title ?? 'Video';
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.className = 'size-full';
+      button.replaceWith(frame);
+      frame.focus();
+    });
+  });
+</script>
