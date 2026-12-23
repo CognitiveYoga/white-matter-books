@@ -1,0 +1,16 @@
+[
+  {
+    "id": "read-aloud-thank-you-came-out",
+    "order": 1,
+    "title": "Read-aloud: Thank You Came Out",
+    "color": "ink",
+    "youtubeId": null
+  },
+  {
+    "id": "commercial-lots-of-thoughts",
+    "order": 2,
+    "title": "Commercial: Lots of thoughts, one word",
+    "color": "teal",
+    "youtubeId": null
+  }
+]
