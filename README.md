@@ -50,7 +50,7 @@ Anything that starts with `PUBLIC_` is visible to visitors. Never put a secret i
 
 **A book:** copy a file in `content/books/` and edit it.
 
-- `status` is `coming-soon` (listed on the home page only), `upcoming` (has its own page, not out yet) or `available`.
+- `status` is `coming-soon` (listed on the home page and in the store, but not for sale), `upcoming` (has its own page, not out yet) or `available`.
 - `slug` becomes the web address, such as `/books/thank-you-came-out`.
 - `order` sets its place in the list, and `tint` its card color: `peach`, `butter` or `blush`.
 - `upcoming` and `available` books also need everything in `thank-you-came-out.json`.
@@ -87,7 +87,7 @@ To connect it the first time, open **Workers & Pages** in the Cloudflare dashboa
 
 After that, every change merged into `main` goes live by itself.
 
-**Before launch:** delete the rule in `public/_headers`. It keeps the unfinished site out of search results.
+**Before launch:** go through [LAUNCH.md](LAUNCH.md).
 
 ## Ground rules
 
